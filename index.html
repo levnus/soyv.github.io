@@ -28,7 +28,7 @@
     object-fit: contain;
     display: block;
 }
-  
+
 body {
   margin: 0;
   background: var(--desktop);
@@ -50,9 +50,7 @@ button {
   cursor: pointer;
 }
 
-button:active {
-  border-style: inset;
-}
+button:active { border-style: inset; }
 
 button:focus-visible, a:focus-visible, input:focus-visible {
   outline: 2px dotted #000;
@@ -140,6 +138,7 @@ a:hover { color: #800080; }
 }
 
 .brand .neon { color: #000080; }
+
 .brand .pedia {
   color: #a00080;
   text-shadow: 1px 1px 0 #ffb5ef;
@@ -336,18 +335,14 @@ a:hover { color: #800080; }
   font-size: 12px;
 }
 
-.article-list {
-  margin-top: 15px;
-}
+.article-list { margin-top: 15px; }
 
 .list-item {
   padding: 12px 5px;
   border-bottom: 1px solid #ddd;
 }
 
-.list-item a {
-  font-size: 15px;
-}
+.list-item a { font-size: 15px; }
 
 .list-meta {
   color: #777;
@@ -362,6 +357,8 @@ a:hover { color: #800080; }
   margin: 12px 0;
   line-height: 1.6;
 }
+
+/* FLAVOR TEXT STYLE */
 
 .flavor {
   color: #666;
@@ -391,9 +388,7 @@ a:hover { color: #800080; }
   gap: 10px;
 }
 
-.statusbar span:last-child {
-  color: #006d75;
-}
+.statusbar span:last-child { color: #006d75; }
 
 .taskbar {
   margin-top: 9px;
@@ -472,13 +467,14 @@ a:hover { color: #800080; }
   <div class="brand-area">
     <div>
       <div class="brand">
-        <img href="13279-removebg-preview.png"><span class="neon">NEON</span><span class="pedia">PEDIA</span>
+        <span class="neon">NEON</span><span class="pedia">PEDIA</span>
       </div>
       <div class="brand-sub">THE FREE ENCYCLOPEDIA</div>
     </div>
+
     <img src="output-onlinegiftools.gif"
-     class="online"
-     alt="Neonpedia">
+         class="online"
+         alt="Neonpedia">
   </div>
 
   <div class="searchbar">
@@ -514,13 +510,14 @@ a:hover { color: #800080; }
       <a onclick="showAbout()">About Neonpedia</a>
 
       <div class="side-heading">Information</div>
-      <div class="flavor" style="font-size:12px">
-        "The archive is never complete."
-      </div>
+
+      <!-- FLAVOR TEXT POSITION: SIDEBAR -->
+      <div id="sidebar-flavor" class="flavor"></div>
+
     </aside>
 
     <main class="article-area" id="content">
-      <div class="loading">Click "Main page" to load NEONK...</div>
+      <div class="loading">Click "Main page" to load NEONPEDIA.</div>
     </main>
 
   </div>
@@ -572,6 +569,117 @@ let currentView = "home";
 let editingId = null;
 
 // ============================================
+// FLAVOR TEXT SYSTEM
+// ============================================
+
+// ADD, REMOVE OR EDIT FLAVOR TEXTS HERE.
+// Every position has its own collection.
+
+const flavorTexts = {
+
+  "sidebar-flavor": [
+    "The archive is never complete.",
+    "Somebody has misplaced the letter Q.",
+    "Please do not feed the articles.",
+    "The archives smell faintly of dust.",
+    "Knowledge is power. This website has neither.",
+    "There are currently more questions than answers."
+  ],
+
+  "home-flavor": [
+    "Everything has a history. Everything has an entry.",
+    "Welcome back. Or welcome for the first time.",
+    "The internet is a strange place.",
+    "The encyclopedia is feeling encyclopedic today.",
+    "You have reached the part of the internet that still works."
+  ],
+
+  "create-flavor": [
+    "Everyone's gotta start somewhere.",
+    "A keyboard has been disturbed.",
+    "History is being rewritten. Again.",
+    "Your contribution has entered the ecosystem."
+  ],
+
+  "edit-flavor": [
+    "The archive grows with every contribution.",
+    "Someone has opinions about this.",
+    "Another brick in the encyclopedia wall.",
+    "Future historians may or may not care."
+  ],
+
+  "article-flavor": [
+    "An excellent use of your time.",
+    "Every page has a story. Some have several.",
+    "You are legally allowed to read this.",
+    "The archives remember what you forget."
+  ],
+
+  "history-flavor": [
+    "Every change leaves a record.",
+    "The past few minutes have been eventful.",
+    "History has a revision button."
+  ],
+
+  "search-flavor": [
+    "Looking through the archives...",
+    "The index has been informed.",
+    "Searching for something that may or may not exist.",
+    "A librarian somewhere just sneezed."
+  ],
+
+  "recent-flavor": [
+    "Fresh transmissions from the encyclopedia.",
+    "Someone has been busy.",
+    "The historical record is being updated."
+  ],
+
+  "about-flavor": [
+    "Knowledge is everywhere. You just have to look.",
+    "The archive is never complete.",
+    "Nobody remembers creating the first article."
+  ]
+
+};
+
+// ============================================
+// RANDOM FLAVOR TEXT ENGINE
+// ============================================
+
+// Stores the previous sentence for each position
+// to prevent consecutive repeats.
+
+const previousFlavor = {};
+
+function randomFlavorText(position) {
+  const texts = flavorTexts[position];
+  const element = document.getElementById(position);
+
+  if (!texts || texts.length === 0 || !element) return;
+
+  let selected;
+
+  // Avoid repeating the previous sentence
+  if (texts.length > 1) {
+    do {
+      selected = texts[Math.floor(Math.random() * texts.length)];
+    } while (selected === previousFlavor[position]);
+  } else {
+    selected = texts[0];
+  }
+
+  previousFlavor[position] = selected;
+  element.textContent = selected;
+}
+
+// Updates all flavor text positions
+function updateFlavorTexts() {
+  Object.keys(flavorTexts).forEach(position => {
+    randomFlavorText(position);
+  });
+}
+
+// ============================================
 // HELPERS
 // ============================================
 
@@ -595,8 +703,11 @@ function formatDate(date) {
   return new Date(date).toLocaleString();
 }
 
-function flavor(message) {
-  return `<div class="flavor">${escapeHTML(message)}</div>`;
+// Creates a flavor-text position.
+// The position ID must match the ID in flavorTexts.
+
+function flavor(position) {
+  return `<div class="flavor" id="${escapeHTML(position)}"></div>`;
 }
 
 function articleBody(text) {
@@ -644,8 +755,7 @@ async function loadArticles() {
   if (error) {
     console.error(error);
     setStatus("Database connection error");
-    document.getElementById("connection").textContent =
-      "● CONNECTION ERROR";
+
     content.innerHTML = `
       <h1 class="article-title">Archive unavailable</h1>
       <div class="notice">
@@ -654,13 +764,12 @@ async function loadArticles() {
       </div>
       <button onclick="loadArticles()">Retry connection</button>
     `;
+
     return;
   }
 
   articles = data || [];
 
-  document.getElementById("connection").textContent =
-    "● CONNECTED";
   setStatus(articles.length + " articles indexed");
 
   if (currentView === "home") renderHome();
@@ -690,7 +799,7 @@ function renderHome() {
       From Neonpedia, the free encyclopedia.
     </div>
 
-    ${flavor("Everything has a history. Everything has an entry.")}
+    ${flavor("home-flavor")}
 
     <div class="notice">
       <b>Welcome to Neonpedia.</b><br>
@@ -731,6 +840,8 @@ function renderHome() {
     </p>
     <button onclick="showCreate()">Create a new article</button>
   `;
+
+  updateFlavorTexts();
 
   setStatus("Main page · " + articles.length + " articles");
 }
@@ -776,6 +887,8 @@ function renderArticle() {
       From Neonpedia, the free encyclopedia.
     </div>
 
+    ${flavor("article-flavor")}
+
     <div class="tabs">
       <button class="active">Article</button>
       <button onclick="showEdit()">Edit</button>
@@ -811,6 +924,8 @@ function renderArticle() {
     </div>
   `;
 
+  updateFlavorTexts();
+
   setStatus("Viewing: " + a.title);
 }
 
@@ -827,7 +942,7 @@ function showCreate() {
 
     <h1 class="article-title">Create an article</h1>
 
-    ${flavor("Everyone's gotta start somewhere.")}
+    ${flavor("create-flavor")}
 
     <p>
       Add a new subject to the encyclopedia.
@@ -857,6 +972,8 @@ Use == Section heading == to create a section."></textarea>
     <button onclick="goHome()">Cancel</button>
   `;
 
+  updateFlavorTexts();
+
   setStatus("Creating new entry");
 }
 
@@ -875,7 +992,7 @@ function showEdit() {
 
     <h1 class="article-title">Editing: ${escapeHTML(currentArticle.title)}</h1>
 
-    ${flavor("The archive grows with every contribution.")}
+    ${flavor("edit-flavor")}
 
     <label class="label">Article title</label>
     <input class="form-input" id="editTitle"
@@ -898,6 +1015,8 @@ function showEdit() {
     <button onclick="saveArticle()">Publish changes</button>
     <button onclick="openArticle('${currentArticle.id}')">Cancel</button>
   `;
+
+  updateFlavorTexts();
 
   setStatus("Editing article");
 }
@@ -982,7 +1101,7 @@ async function showHistory() {
       <b>${escapeHTML(currentArticle.title)}</b>.
     </p>
 
-    ${flavor("Every change leaves a record.")}
+    ${flavor("history-flavor")}
 
     <div class="tabs">
       <button onclick="openArticle('${currentArticle.id}')">Article</button>
@@ -1004,6 +1123,8 @@ async function showHistory() {
       <div class="empty">No revisions have been recorded yet.</div>
     `}
   `;
+
+  updateFlavorTexts();
 
   setStatus(data.length + " revisions found");
 }
@@ -1083,7 +1204,7 @@ function searchArticles() {
 
     <p>Searching for: <b>${escapeHTML(query)}</b></p>
 
-    ${flavor("Looking through the archives...")}
+    ${flavor("search-flavor")}
 
     <div class="article-list">
       ${matches.length ? matches.map(a => `
@@ -1104,6 +1225,8 @@ function searchArticles() {
       `}
     </div>
   `;
+
+  updateFlavorTexts();
 
   setStatus(matches.length + " search results");
 }
@@ -1166,7 +1289,7 @@ async function showRecent() {
 
     <h1 class="article-title">Recent changes</h1>
 
-    ${flavor("Fresh transmissions from the encyclopedia.")}
+    ${flavor("recent-flavor")}
 
     <p>Latest contributions from across Neonpedia.</p>
 
@@ -1186,6 +1309,8 @@ async function showRecent() {
       `}
     </div>
   `;
+
+  updateFlavorTexts();
 
   setStatus(data.length + " recent revisions");
 }
@@ -1218,7 +1343,7 @@ function showAbout() {
 
     <h1 class="article-title">About Neonpedia</h1>
 
-    ${flavor("Knowledge is everywhere. You just have to look.")}
+    ${flavor("about-flavor")}
 
     <h2>The encyclopedia</h2>
 
@@ -1250,6 +1375,8 @@ function showAbout() {
     </p>
   `;
 
+  updateFlavorTexts();
+
   setStatus("About Neonpedia");
 }
 
@@ -1275,9 +1402,6 @@ setInterval(updateClock, 1000);
 if (configured) {
   loadArticles();
 } else {
-  document.getElementById("connection").textContent =
-    "● NOT CONFIGURED";
-
   content.innerHTML = `
     <h1 class="article-title">Welcome to Neonpedia</h1>
     <div class="notice">
@@ -1288,6 +1412,9 @@ if (configured) {
 
   setStatus("Waiting for database configuration");
 }
+
+// Populate the persistent sidebar flavor text
+updateFlavorTexts();
 
 </script>
 </body>

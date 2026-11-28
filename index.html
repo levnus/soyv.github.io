@@ -1,0 +1,1285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neonpedia — The Free Encyclopedia</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --desktop: #008080;
+  --grey: #c0c0c0;
+  --white: #fff;
+  --black: #000;
+  --blue: #000080;
+  --cyan: #00dff5;
+  --pink: #ff35c7;
+  --link: #0000aa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--desktop);
+  color: #000;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  font-size: 13px;
+}
+
+button {
+  background: var(--grey);
+  color: #000;
+  border: 2px outset white;
+  padding: 6px 13px;
+  cursor: pointer;
+}
+
+button:active {
+  border-style: inset;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px dotted #000;
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+a:hover { color: #800080; }
+
+.desktop {
+  max-width: 1450px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.window {
+  background: var(--grey);
+  border: 2px outset #eee;
+  box-shadow: 2px 2px 0 #000;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 600px;
+}
+
+.titlebar {
+  height: 29px;
+  background: var(--blue);
+  color: white;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: bold;
+  letter-spacing: .3px;
+}
+
+.window-controls {
+  display: flex;
+  gap: 3px;
+}
+
+.window-controls span {
+  background: var(--grey);
+  color: black;
+  border: 2px outset white;
+  width: 19px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+
+.menubar {
+  display: flex;
+  gap: 19px;
+  padding: 7px 10px;
+  border-bottom: 1px solid #888;
+}
+
+.menubar span { cursor: pointer; }
+.menubar span:hover { text-decoration: underline; }
+
+.brand-area {
+  padding: 14px 18px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.brand {
+  font-family: "Times New Roman", serif;
+  font-size: 32px;
+  font-weight: bold;
+  letter-spacing: -1px;
+}
+
+.brand .neon { color: #000080; }
+.brand .pedia {
+  color: #a00080;
+  text-shadow: 1px 1px 0 #ffb5ef;
+}
+
+.brand-sub {
+  color: #444;
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.online {
+  font-size: 11px;
+  color: #087400;
+  font-weight: bold;
+}
+
+.searchbar {
+  padding: 9px 15px;
+  display: flex;
+  gap: 5px;
+  border-top: 1px solid #fff;
+  border-bottom: 1px solid #888;
+}
+
+.searchbar input {
+  flex: 1;
+  min-width: 0;
+  background: white;
+  border: 2px inset #eee;
+  padding: 7px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 13px;
+  border-bottom: 1px solid #888;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  flex: 1;
+  min-height: 450px;
+}
+
+.sidebar {
+  padding: 15px 12px;
+  border-right: 1px solid #888;
+  background: #c7c7c7;
+}
+
+.side-heading {
+  color: #000080;
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 11px;
+  margin: 13px 0 7px;
+  border-bottom: 1px solid #999;
+  padding-bottom: 4px;
+}
+
+.sidebar a {
+  display: block;
+  padding: 5px 3px;
+  font-size: 12px;
+}
+
+.article-area {
+  padding: 19px 25px;
+  background: white;
+  min-width: 0;
+}
+
+.breadcrumb {
+  font-size: 11px;
+  color: #666;
+  border-bottom: 1px solid #aaa;
+  padding-bottom: 8px;
+  margin-bottom: 13px;
+}
+
+.article-title {
+  font-family: "Times New Roman", serif;
+  font-weight: normal;
+  font-size: 30px;
+  margin: 0;
+  border-bottom: 1px solid #999;
+  padding-bottom: 8px;
+}
+
+.article-subtitle {
+  color: #666;
+  font-size: 11px;
+  margin: 8px 0 18px;
+}
+
+.tabs {
+  display: flex;
+  gap: 13px;
+  border-bottom: 1px solid #aaa;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.tabs button {
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 6px 3px;
+  background: transparent;
+  color: #000080;
+}
+
+.tabs button.active {
+  border-bottom-color: #000080;
+  font-weight: bold;
+}
+
+.article-text {
+  line-height: 1.7;
+  font-size: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.article-text h2 {
+  font-family: "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: normal;
+  border-bottom: 1px solid #aaa;
+  padding-bottom: 5px;
+  margin-top: 27px;
+}
+
+.article-text p {
+  margin: 10px 0;
+  white-space: pre-wrap;
+}
+
+.contents {
+  display: inline-block;
+  background: #f5f5f5;
+  border: 1px solid #aaa;
+  padding: 10px 20px;
+  margin: 15px 0;
+  min-width: 190px;
+}
+
+.contents b { display: block; margin-bottom: 7px; }
+.contents ol { margin: 0; padding-left: 23px; line-height: 1.8; }
+
+.info-box {
+  float: right;
+  width: 220px;
+  margin: 0 0 15px 20px;
+  padding: 10px;
+  border: 1px solid #888;
+  background: #f5f5f5;
+  font-size: 12px;
+}
+
+.info-box strong {
+  display: block;
+  text-align: center;
+  padding: 7px;
+  background: #e4e4e4;
+  margin-bottom: 8px;
+}
+
+.edit-area {
+  width: 100%;
+  min-height: 330px;
+  resize: vertical;
+  padding: 12px;
+  border: 2px inset white;
+  background: white;
+  line-height: 1.6;
+  font-family: "Courier New", monospace;
+}
+
+.form-input {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin: 6px 0 14px;
+  background: white;
+  border: 2px inset white;
+}
+
+.label {
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.article-list {
+  margin-top: 15px;
+}
+
+.list-item {
+  padding: 12px 5px;
+  border-bottom: 1px solid #ddd;
+}
+
+.list-item a {
+  font-size: 15px;
+}
+
+.list-meta {
+  color: #777;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.notice {
+  background: #f4f4f4;
+  border: 1px solid #aaa;
+  padding: 12px;
+  margin: 12px 0;
+  line-height: 1.6;
+}
+
+.flavor {
+  color: #666;
+  font-family: "Times New Roman", serif;
+  font-style: italic;
+  margin: 9px 0 15px;
+}
+
+.revision {
+  border-bottom: 1px solid #ccc;
+  padding: 12px 5px;
+}
+
+.revision small {
+  display: block;
+  color: #777;
+  margin-top: 5px;
+}
+
+.statusbar {
+  border-top: 2px inset white;
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 9px;
+  font-size: 11px;
+  color: #333;
+  gap: 10px;
+}
+
+.statusbar span:last-child {
+  color: #006d75;
+}
+
+.taskbar {
+  margin-top: 9px;
+  background: var(--grey);
+  border: 2px outset white;
+  padding: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.start {
+  font-weight: bold;
+  border: 2px outset white;
+  padding: 5px 12px;
+}
+
+.clock {
+  border: 2px inset white;
+  padding: 5px 10px;
+}
+
+.loading {
+  padding: 30px;
+  text-align: center;
+  color: #555;
+}
+
+.empty {
+  padding: 20px;
+  background: #f4f4f4;
+  border: 1px solid #aaa;
+  margin-top: 15px;
+}
+
+@media(max-width:700px) {
+  .desktop { padding: 4px; }
+  .workspace { grid-template-columns: 1fr; }
+  .sidebar {
+    border-right: none;
+    border-bottom: 1px solid #888;
+  }
+  .sidebar a {
+    display: inline-block;
+    margin-right: 9px;
+  }
+  .article-area { padding: 15px; }
+  .brand-area { flex-wrap: wrap; }
+  .article-title { font-size: 25px; }
+  .info-box { float: none; width: 100%; margin: 10px 0; }
+  .statusbar { flex-wrap: wrap; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="desktop">
+<div class="window">
+
+  <div class="titlebar">
+    <span>▣ NEONPEDIA — Encyclopedia Explorer</span>
+    <div class="window-controls">
+      <span>_</span><span>□</span><span>×</span>
+    </div>
+  </div>
+
+  <div class="menubar">
+    <span onclick="goHome()">File</span>
+    <span onclick="showSearch()">Edit</span>
+    <span onclick="goHome()">View</span>
+    <span onclick="showRecent()">Tools</span>
+    <span onclick="showAbout()">Help</span>
+  </div>
+
+  <div class="brand-area">
+    <div>
+      <div class="brand">
+        <span class="neon">NEON</span><span class="pedia">PEDIA</span>
+      </div>
+      <div class="brand-sub">THE FREE ENCYCLOPEDIA</div>
+    </div>
+    <div class="online" id="connection">● CONNECTING...</div>
+  </div>
+
+  <div class="searchbar">
+    <input id="searchInput" placeholder="Search the encyclopedia..." onkeydown="if(event.key==='Enter') searchArticles()">
+    <button onclick="searchArticles()">Search</button>
+  </div>
+
+  <div class="toolbar">
+    <button onclick="goHome()">Main page</button>
+    <button onclick="showCreate()">Create article</button>
+    <button onclick="showRecent()">Recent changes</button>
+    <button onclick="showRandom()">Random article</button>
+  </div>
+
+  <div class="workspace">
+
+    <aside class="sidebar">
+      <div class="side-heading">Navigation</div>
+      <a onclick="goHome()">Main page</a>
+      <a onclick="showRecent()">Recent changes</a>
+      <a onclick="showRandom()">Random article</a>
+      <a onclick="showCreate()">Create article</a>
+
+      <div class="side-heading">Explore</div>
+      <a onclick="searchCategory('Science')">Science</a>
+      <a onclick="searchCategory('History')">History</a>
+      <a onclick="searchCategory('Technology')">Technology</a>
+      <a onclick="searchCategory('Geography')">Geography</a>
+      <a onclick="searchCategory('Arts')">Arts</a>
+
+      <div class="side-heading">Community</div>
+      <a onclick="showRecent()">Recent edits</a>
+      <a onclick="showAbout()">About Neonpedia</a>
+
+      <div class="side-heading">Information</div>
+      <div class="flavor" style="font-size:12px">
+        "The archive is never complete."
+      </div>
+    </aside>
+
+    <main class="article-area" id="content">
+      <div class="loading">Loading the encyclopedia...</div>
+    </main>
+
+  </div>
+
+  <div class="statusbar">
+    <span id="status">Ready</span>
+    <span>NEONPEDIA NETWORK</span>
+  </div>
+
+</div>
+
+<div class="taskbar">
+  <div class="start">▣ Neonpedia</div>
+  <div class="clock" id="clock">00:00</div>
+</div>
+
+</div>
+
+<script>
+// ============================================
+// SUPABASE CONFIGURATION
+// ============================================
+
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const configured =
+  SUPABASE_URL.startsWith("https://") &&
+  !SUPABASE_URL.includes("YOUR_") &&
+  SUPABASE_KEY.length > 20 &&
+  !SUPABASE_KEY.includes("YOUR_");
+
+let db = null;
+
+if (configured && window.supabase) {
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+}
+
+// ============================================
+// STATE
+// ============================================
+
+let articles = [];
+let currentArticle = null;
+let currentView = "home";
+let editingId = null;
+
+// ============================================
+// HELPERS
+// ============================================
+
+const content = document.getElementById("content");
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function setStatus(message) {
+  document.getElementById("status").textContent = message;
+}
+
+function formatDate(date) {
+  return new Date(date).toLocaleString();
+}
+
+function flavor(message) {
+  return `<div class="flavor">${escapeHTML(message)}</div>`;
+}
+
+function articleBody(text) {
+  return String(text || "")
+    .split(/\n/)
+    .map(line => {
+      const trimmed = line.trim();
+
+      if (!trimmed) return "";
+
+      if (trimmed.startsWith("==") &&
+          trimmed.endsWith("==") &&
+          trimmed.length > 4) {
+        return `<h2>${escapeHTML(trimmed.slice(2,-2).trim())}</h2>`;
+      }
+
+      return `<p>${escapeHTML(trimmed)}</p>`;
+    })
+    .join("");
+}
+
+function requireDatabase() {
+  if (!db) {
+    alert("Supabase is not configured. Add your project URL and publishable key.");
+    return false;
+  }
+  return true;
+}
+
+// ============================================
+// DATABASE
+// ============================================
+
+async function loadArticles() {
+  if (!requireDatabase()) return;
+
+  setStatus("Connecting to the archive...");
+
+  const { data, error } = await db
+    .from("articles")
+    .select("*")
+    .order("updated_at", { ascending: false })
+    .limit(500);
+
+  if (error) {
+    console.error(error);
+    setStatus("Database connection error");
+    document.getElementById("connection").textContent =
+      "● CONNECTION ERROR";
+    content.innerHTML = `
+      <h1 class="article-title">Archive unavailable</h1>
+      <div class="notice">
+        Neonpedia could not retrieve its articles.
+        Check your Supabase settings and database permissions.
+      </div>
+      <button onclick="loadArticles()">Retry connection</button>
+    `;
+    return;
+  }
+
+  articles = data || [];
+
+  document.getElementById("connection").textContent =
+    "● CONNECTED";
+  setStatus(articles.length + " articles indexed");
+
+  if (currentView === "home") renderHome();
+}
+
+// ============================================
+// MAIN PAGE
+// ============================================
+
+function goHome() {
+  currentView = "home";
+  currentArticle = null;
+  renderHome();
+}
+
+function renderHome() {
+  currentView = "home";
+
+  const latest = articles.slice(0, 12);
+
+  content.innerHTML = `
+    <div class="breadcrumb">NEONPEDIA / MAIN PAGE</div>
+
+    <h1 class="article-title">Welcome to Neonpedia</h1>
+
+    <div class="article-subtitle">
+      From Neonpedia, the free encyclopedia.
+    </div>
+
+    ${flavor("Everything has a history. Everything has an entry.")}
+
+    <div class="notice">
+      <b>Welcome to Neonpedia.</b><br>
+      An open encyclopedia built by curious minds.
+      Anyone can contribute, create articles and improve
+      existing information. No account required.
+    </div>
+
+    <h2>Explore the encyclopedia</h2>
+    <p>
+      Search for a subject or browse the latest entries
+      in the archive.
+    </p>
+
+    <h2>Recently updated articles</h2>
+    <div class="article-list">
+      ${latest.length ? latest.map(a => `
+        <div class="list-item">
+          <a onclick="openArticle('${a.id}')">
+            ${escapeHTML(a.title)}
+          </a>
+          <div class="list-meta">
+            ${escapeHTML(a.category)} ·
+            Updated ${formatDate(a.updated_at)}
+          </div>
+        </div>
+      `).join("") : `
+        <div class="empty">
+          The archive is waiting for its first entries.
+        </div>
+      `}
+    </div>
+
+    <h2>Contribute</h2>
+    <p>
+      Have something to add? You can help expand
+      the encyclopedia.
+    </p>
+    <button onclick="showCreate()">Create a new article</button>
+  `;
+
+  setStatus("Main page · " + articles.length + " articles");
+}
+
+// ============================================
+// OPEN ARTICLE
+// ============================================
+
+async function openArticle(id) {
+  if (!requireDatabase()) return;
+
+  setStatus("Retrieving article...");
+
+  const { data, error } = await db
+    .from("articles")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    alert("Could not open this article.");
+    return;
+  }
+
+  currentArticle = data;
+  currentView = "article";
+  renderArticle();
+}
+
+function renderArticle() {
+  const a = currentArticle;
+  if (!a) return;
+
+  content.innerHTML = `
+    <div class="breadcrumb">
+      NEONPEDIA / ${escapeHTML(a.category.toUpperCase())} /
+      ${escapeHTML(a.slug)}
+    </div>
+
+    <h1 class="article-title">${escapeHTML(a.title)}</h1>
+
+    <div class="article-subtitle">
+      From Neonpedia, the free encyclopedia.
+    </div>
+
+    <div class="tabs">
+      <button class="active">Article</button>
+      <button onclick="showEdit()">Edit</button>
+      <button onclick="showHistory()">History</button>
+    </div>
+
+    <div class="article-text">
+      <div class="info-box">
+        <strong>${escapeHTML(a.title)}</strong>
+        <div><b>Category:</b> ${escapeHTML(a.category)}</div>
+        <div style="margin-top:8px">
+          <b>Last updated:</b><br>
+          ${formatDate(a.updated_at)}
+        </div>
+      </div>
+
+      <p><i>Article from the Neonpedia archive.</i></p>
+
+      ${articleBody(a.content)}
+
+      <div style="clear:both"></div>
+    </div>
+
+    <div class="notice">
+      Think something is missing? Anyone can improve this article.
+      <br><br>
+      <button onclick="showEdit()">Edit this article</button>
+      <button onclick="showHistory()">View history</button>
+    </div>
+
+    <div class="list-meta">
+      Article ID: ${escapeHTML(a.id)}
+    </div>
+  `;
+
+  setStatus("Viewing: " + a.title);
+}
+
+// ============================================
+// CREATE ARTICLE
+// ============================================
+
+function showCreate() {
+  currentView = "create";
+  editingId = null;
+
+  content.innerHTML = `
+    <div class="breadcrumb">NEONPEDIA / CREATE</div>
+
+    <h1 class="article-title">Create an article</h1>
+
+    ${flavor("Every entry begins somewhere.")}
+
+    <p>
+      Add a new subject to the encyclopedia.
+      Please provide accurate and useful information.
+    </p>
+
+    <label class="label">Article title</label>
+    <input class="form-input" id="editTitle"
+      maxlength="120" placeholder="Enter article title">
+
+    <label class="label">Category</label>
+    <input class="form-input" id="editCategory"
+      maxlength="40" placeholder="General">
+
+    <label class="label">Article content</label>
+    <textarea class="edit-area" id="editContent"
+      maxlength="50000"
+      placeholder="Begin writing your article here...
+
+Use == Section heading == to create a section."></textarea>
+
+    <p class="list-meta">
+      Maximum 50,000 characters. Plain text is supported.
+    </p>
+
+    <button onclick="saveArticle()">Publish article</button>
+    <button onclick="goHome()">Cancel</button>
+  `;
+
+  setStatus("Creating new entry");
+}
+
+// ============================================
+// EDIT ARTICLE
+// ============================================
+
+function showEdit() {
+  if (!currentArticle) return;
+
+  currentView = "edit";
+  editingId = currentArticle.id;
+
+  content.innerHTML = `
+    <div class="breadcrumb">NEONPEDIA / EDITING</div>
+
+    <h1 class="article-title">Editing: ${escapeHTML(currentArticle.title)}</h1>
+
+    ${flavor("The archive grows with every contribution.")}
+
+    <label class="label">Article title</label>
+    <input class="form-input" id="editTitle"
+      maxlength="120"
+      value="${escapeHTML(currentArticle.title)}">
+
+    <label class="label">Category</label>
+    <input class="form-input" id="editCategory"
+      maxlength="40"
+      value="${escapeHTML(currentArticle.category)}">
+
+    <label class="label">Article content</label>
+    <textarea class="edit-area" id="editContent"
+      maxlength="50000">${escapeHTML(currentArticle.content)}</textarea>
+
+    <p class="list-meta">
+      Your contribution will be recorded in the revision history.
+    </p>
+
+    <button onclick="saveArticle()">Publish changes</button>
+    <button onclick="openArticle('${currentArticle.id}')">Cancel</button>
+  `;
+
+  setStatus("Editing article");
+}
+
+// ============================================
+// SAVE ARTICLE
+// ============================================
+
+async function saveArticle() {
+  if (!requireDatabase()) return;
+
+  const title = document.getElementById("editTitle").value.trim();
+  const category =
+    document.getElementById("editCategory").value.trim() || "General";
+  const text = document.getElementById("editContent").value;
+
+  if (title.length < 3 || title.length > 120) {
+    alert("Title must be between 3 and 120 characters.");
+    return;
+  }
+
+  if (text.length > 50000) {
+    alert("Article is too long.");
+    return;
+  }
+
+  const buttons = content.querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true);
+
+  setStatus("Transmitting your revision...");
+
+  const { data, error } = await db.rpc("publish_revision", {
+    p_article_id: editingId,
+    p_title: title,
+    p_category: category,
+    p_content: text
+  });
+
+  if (error) {
+    console.error(error);
+    alert("Your revision could not be saved: " + error.message);
+    buttons.forEach(b => b.disabled = false);
+    setStatus("Save failed");
+    return;
+  }
+
+  alert("Revision recorded. Thank you for contributing!");
+
+  await loadArticles();
+  await openArticle(data);
+}
+
+// ============================================
+// REVISION HISTORY
+// ============================================
+
+async function showHistory() {
+  if (!currentArticle || !requireDatabase()) return;
+
+  currentView = "history";
+  setStatus("Retrieving revision history...");
+
+  const { data, error } = await db
+    .from("revisions")
+    .select("*")
+    .eq("article_id", currentArticle.id)
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    alert("Could not retrieve revision history.");
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="breadcrumb">NEONPEDIA / HISTORY</div>
+
+    <h1 class="article-title">Revision history</h1>
+
+    <p>
+      Previous versions of
+      <b>${escapeHTML(currentArticle.title)}</b>.
+    </p>
+
+    ${flavor("Every change leaves a record.")}
+
+    <div class="tabs">
+      <button onclick="openArticle('${currentArticle.id}')">Article</button>
+      <button onclick="showEdit()">Edit</button>
+      <button class="active">History</button>
+    </div>
+
+    ${data.length ? data.map((r, index) => `
+      <div class="revision">
+        <b>Revision ${data.length - index}</b>
+        <small>${formatDate(r.created_at)}</small>
+        <small>Contributor: ${escapeHTML(r.editor_label)}</small>
+        <small>Title: ${escapeHTML(r.title)}</small>
+        <button onclick="restoreRevision('${r.id}')">
+          Restore this version
+        </button>
+      </div>
+    `).join("") : `
+      <div class="empty">No revisions have been recorded yet.</div>
+    `}
+  `;
+
+  setStatus(data.length + " revisions found");
+}
+
+// ============================================
+// RESTORE OLD VERSION
+// ============================================
+
+async function restoreRevision(id) {
+  if (!currentArticle || !requireDatabase()) return;
+
+  if (!confirm("Restore this version? This will create a new revision.")) {
+    return;
+  }
+
+  const { data: revision, error } = await db
+    .from("revisions")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error || !revision) {
+    alert("Could not retrieve that revision.");
+    return;
+  }
+
+  setStatus("Restoring previous version...");
+
+  const { data, error: saveError } = await db.rpc(
+    "publish_revision",
+    {
+      p_article_id: currentArticle.id,
+      p_title: revision.title,
+      p_category: revision.category,
+      p_content: revision.content
+    }
+  );
+
+  if (saveError) {
+    alert("Restore failed: " + saveError.message);
+    return;
+  }
+
+  alert("Previous version restored.");
+  await loadArticles();
+  await openArticle(data);
+}
+
+// ============================================
+// SEARCH
+// ============================================
+
+function showSearch() {
+  document.getElementById("searchInput").focus();
+}
+
+function searchArticles() {
+  const query = document
+    .getElementById("searchInput")
+    .value.trim()
+    .toLowerCase();
+
+  if (!query) return;
+
+  currentView = "search";
+
+  const matches = articles.filter(a =>
+    a.title.toLowerCase().includes(query) ||
+    a.category.toLowerCase().includes(query) ||
+    a.content.toLowerCase().includes(query)
+  );
+
+  content.innerHTML = `
+    <div class="breadcrumb">NEONPEDIA / SEARCH</div>
+
+    <h1 class="article-title">Search results</h1>
+
+    <p>Searching for: <b>${escapeHTML(query)}</b></p>
+
+    ${flavor("Looking through the archives...")}
+
+    <div class="article-list">
+      ${matches.length ? matches.map(a => `
+        <div class="list-item">
+          <a onclick="openArticle('${a.id}')">
+            ${escapeHTML(a.title)}
+          </a>
+          <div class="list-meta">
+            ${escapeHTML(a.category)}
+          </div>
+        </div>
+      `).join("") : `
+        <div class="empty">
+          Nothing found in the archives.
+          <br><br>
+          <button onclick="showCreate()">Create this article</button>
+        </div>
+      `}
+    </div>
+  `;
+
+  setStatus(matches.length + " search results");
+}
+
+// ============================================
+// CATEGORY
+// ============================================
+
+function searchCategory(category) {
+  currentView = "category";
+
+  const matches = articles.filter(a =>
+    a.category.toLowerCase() === category.toLowerCase()
+  );
+
+  content.innerHTML = `
+    <div class="breadcrumb">NEONPEDIA / CATEGORIES</div>
+    <h1 class="article-title">${escapeHTML(category)}</h1>
+
+    <div class="article-list">
+      ${matches.length ? matches.map(a => `
+        <div class="list-item">
+          <a onclick="openArticle('${a.id}')">
+            ${escapeHTML(a.title)}
+          </a>
+        </div>
+      `).join("") : `
+        <div class="empty">
+          No entries have been added to this category yet.
+        </div>
+      `}
+    </div>
+  `;
+
+  setStatus(category + " category");
+}
+
+// ============================================
+// RECENT CHANGES
+// ============================================
+
+async function showRecent() {
+  if (!requireDatabase()) return;
+
+  currentView = "recent";
+
+  const { data, error } = await db
+    .from("revisions")
+    .select("id, article_id, title, editor_label, created_at")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    alert("Could not retrieve recent changes.");
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="breadcrumb">NEONPEDIA / COMMUNITY</div>
+
+    <h1 class="article-title">Recent changes</h1>
+
+    ${flavor("Fresh transmissions from the encyclopedia.")}
+
+    <p>Latest contributions from across Neonpedia.</p>
+
+    <div class="article-list">
+      ${data.length ? data.map(r => `
+        <div class="list-item">
+          <a onclick="openArticle('${r.article_id}')">
+            ${escapeHTML(r.title)}
+          </a>
+          <div class="list-meta">
+            ${formatDate(r.created_at)} ·
+            ${escapeHTML(r.editor_label)}
+          </div>
+        </div>
+      `).join("") : `
+        <div class="empty">No recent changes.</div>
+      `}
+    </div>
+  `;
+
+  setStatus(data.length + " recent revisions");
+}
+
+// ============================================
+// RANDOM ARTICLE
+// ============================================
+
+function showRandom() {
+  if (!articles.length) {
+    alert("There are no articles yet.");
+    return;
+  }
+
+  const random =
+    articles[Math.floor(Math.random() * articles.length)];
+
+  openArticle(random.id);
+}
+
+// ============================================
+// ABOUT
+// ============================================
+
+function showAbout() {
+  currentView = "about";
+
+  content.innerHTML = `
+    <div class="breadcrumb">NEONPEDIA / ABOUT</div>
+
+    <h1 class="article-title">About Neonpedia</h1>
+
+    ${flavor("Knowledge is everywhere. You just have to look.")}
+
+    <h2>The encyclopedia</h2>
+
+    <p>
+      Neonpedia is a collaborative encyclopedia.
+      It is a shared collection of articles covering
+      subjects from all areas of knowledge.
+    </p>
+
+    <h2>Open contribution</h2>
+
+    <p>
+      Anyone can read, create and edit articles.
+      No account is required to contribute.
+    </p>
+
+    <h2>Revision history</h2>
+
+    <p>
+      Contributions are recorded as revisions.
+      Earlier versions can be restored.
+    </p>
+
+    <h2>Our purpose</h2>
+
+    <p>
+      The archive is never complete.
+      There is always something left to discover.
+    </p>
+  `;
+
+  setStatus("About Neonpedia");
+}
+
+// ============================================
+// CLOCK
+// ============================================
+
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+// ============================================
+// START
+// ============================================
+
+if (configured) {
+  loadArticles();
+} else {
+  document.getElementById("connection").textContent =
+    "● NOT CONFIGURED";
+
+  content.innerHTML = `
+    <h1 class="article-title">Welcome to Neonpedia</h1>
+    <div class="notice">
+      The encyclopedia interface is ready.
+      Connect your Supabase project to access the shared archive.
+    </div>
+  `;
+
+  setStatus("Waiting for database configuration");
+}
+
+</script>
+</body>
+</html>

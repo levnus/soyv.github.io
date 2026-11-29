@@ -21,12 +21,113 @@
 }
 
 * { box-sizing: border-box; }
-  
+
 .status-gif {
     width: 100px;
     height: 70px;
     object-fit: contain;
     display: block;
+}
+  #spork-widget {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 9999;
+  width: 180px;
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+
+#spork-character {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+#spork-sprite {
+  display: block;
+  width: 144px;
+  height: 128px;
+  margin: auto;
+
+  background-image: url("spork.png");
+  background-repeat: no-repeat;
+  background-size: 300% 300%;
+
+  image-rendering: pixelated;
+  animation: spork-animation 2s steps(1) infinite;
+}
+
+@keyframes spork-animation {
+  0%       { background-position: 0% 0%; }
+  11.11%   { background-position: 50% 0%; }
+  22.22%   { background-position: 100% 0%; }
+  33.33%   { background-position: 0% 50%; }
+  44.44%   { background-position: 50% 50%; }
+  55.55%   { background-position: 100% 50%; }
+  66.66%   { background-position: 0% 100%; }
+  77.77%   { background-position: 50% 100%; }
+  88.88%   { background-position: 100% 100%; }
+}
+
+#spork-name {
+  color: #00ffff;
+  font-weight: bold;
+  font-size: 12px;
+  text-shadow: 1px 1px black;
+}
+
+#spork-bubble {
+  position: relative;
+  background: #ffffe1;
+  color: #111;
+  border: 2px solid #555;
+  box-shadow: 3px 3px 0 #222;
+  padding: 12px;
+  margin-bottom: 5px;
+  font-size: 12px;
+  text-align: left;
+}
+
+#spork-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  right: 35px;
+  width: 15px;
+  height: 15px;
+  background: #ffffe1;
+  border-right: 2px solid #555;
+  border-bottom: 2px solid #555;
+  transform: rotate(45deg);
+}
+
+#spork-close {
+  float: right;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+#spork-talk {
+  margin-top: 10px;
+  padding: 5px 9px;
+  background: #ddd;
+  border: 2px outset white;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+#spork-bubble.hidden {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #spork-sprite {
+    animation: none;
+  }
 }
   .np-header-right {
   display: flex;
@@ -2217,7 +2318,61 @@ updateFlavorTexts();
     }
   });
 
+const sporkMessages = [
+  "Hello! I'm Spork. I live here now.",
+  "Have you read anything interesting lately?",
+  "I wonder what's hiding in the archives.",
+  "This encyclopedia is quite encyclopedic.",
+  "I was promised a desk.",
+  "Did you know you can create articles?",
+  "I have absolutely no idea what I'm doing.",
+  "The internet is a strange place.",
+  "I saw a typo earlier. I will not elaborate.",
+  "Welcome back, human."
+];
 
+let sporkPreviousMessage = "";
+
+function sporkTalk() {
+  const message = document.getElementById("spork-message");
+
+  let nextMessage;
+
+  do {
+    nextMessage =
+      sporkMessages[
+        Math.floor(Math.random() * sporkMessages.length)
+      ];
+  } while (
+    nextMessage === sporkPreviousMessage &&
+    sporkMessages.length > 1
+  );
+
+  sporkPreviousMessage = nextMessage;
+  message.textContent = nextMessage;
+
+  document.getElementById("spork-bubble")
+    .classList.remove("hidden");
+}
+
+function toggleSpork() {
+  document.getElementById("spork-bubble")
+    .classList.toggle("hidden");
+}
 </script>
+  <div id="spork-widget">
+  <div id="spork-bubble">
+    <button id="spork-close" onclick="toggleSpork()">×</button>
+    <div id="spork-message">
+      Hello! I'm Spork. I live here now.
+    </div>
+    <button id="spork-talk" onclick="sporkTalk()">Talk to Spork</button>
+  </div>
+
+  <button id="spork-character" onclick="sporkTalk()" aria-label="Talk to Spork">
+    <span id="spork-sprite"></span>
+  </button>
+  <div id="spork-name">SPORK</div>
+</div>
 </body>
 </html>

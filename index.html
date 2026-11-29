@@ -28,6 +28,16 @@
     object-fit: contain;
     display: block;
 }
+  .np-wm-hole {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    font-size: 18px;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    touch-action: manipulation;
+  }
 
 #np-minesweeper-container {
     font-family: "MS Sans Serif", Tahoma, sans-serif;
@@ -697,6 +707,39 @@ a:hover { color: #800080; }
 
       <div class="np-win95-inset" style="padding: 2px;">
         <canvas id="np-fb-canvas" width="180" height="240" style="width: 100%; display: block; background: #008080; cursor: pointer; touch-action: manipulation;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- NEONPEDIA WHACK-A-MOLE WIDGET -->
+<div id="np-mole-container" style="margin-top: 8px; width: 100%; box-sizing: border-box;">
+  <button id="np-wm-toggle" class="np-win95-btn" style="width: 100%;">🔨 WhackMole.exe</button>
+
+  <div id="np-wm-window" class="np-win95-box" style="display: none;">
+    <div class="np-win95-titlebar">
+      <span>WhackMole.exe</span>
+      <button id="np-wm-close" class="np-win95-close">✕</button>
+    </div>
+
+    <div class="np-ms-body">
+      <!-- Score & Time Header -->
+      <div class="np-ms-header np-win95-inset">
+        <div id="np-wm-score" class="np-lcd">000</div>
+        <button id="np-wm-start" class="np-win95-btn" style="font-size: 11px; padding: 2px 6px; font-weight: bold;">PLAY</button>
+        <div id="np-wm-time" class="np-lcd">030</div>
+      </div>
+
+      <!-- 3x3 Hole Grid -->
+      <div id="np-wm-grid" class="np-win95-inset" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px;">
+        <button class="np-wm-hole np-win95-btn"></button>
+        <button class="np-wm-hole np-win95-btn"></button>
+        <button class="np-wm-hole np-win95-btn"></button>
+        <button class="np-wm-hole np-win95-btn"></button>
+        <button class="np-wm-hole np-win95-btn"></button>
+        <button class="np-wm-hole np-win95-btn"></button>
+        <button class="np-wm-hole np-win95-btn"></button>
+        <button class="np-wm-hole np-win95-btn"></button>
+        <button class="np-wm-hole np-win95-btn"></button>
       </div>
     </div>
   </div>
@@ -1950,6 +1993,102 @@ updateFlavorTexts();
     animId = requestAnimationFrame(loop);
   }
 })();
+    // 3. WHACK-A-MOLE
+  (() => {
+    const winEl = document.getElementById("np-wm-window");
+    const scoreEl = document.getElementById("np-wm-score");
+    const timeEl = document.getElementById("np-wm-time");
+    const startBtn = document.getElementById("np-wm-start");
+    const holes = Array.from(document.querySelectorAll(".np-wm-hole"));
+
+    let score = 0;
+    let timeLeft = 30;
+    let activeIdx = -1;
+    let playing = false;
+    let timerId = null;
+    let peepId = null;
+
+    function pad(n) {
+      return String(Math.max(0, Math.min(999, n))).padStart(3, "0");
+    }
+
+    function stopGame() {
+      playing = false;
+      clearInterval(timerId);
+      clearTimeout(peepId);
+      holes.forEach((h) => (h.textContent = ""));
+      activeIdx = -1;
+      startBtn.textContent = "PLAY";
+    }
+
+    function peep() {
+      if (!playing) return;
+      holes.forEach((h) => (h.textContent = ""));
+
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * holes.length);
+      } while (idx === activeIdx);
+
+      activeIdx = idx;
+      holes[idx].textContent = "🐹";
+
+      // Speeds up slightly as score climbs
+      const speed = Math.max(400, 850 - score * 12);
+      peepId = setTimeout(() => {
+        if (activeIdx === idx) {
+          holes[idx].textContent = "";
+          activeIdx = -1;
+        }
+        peep();
+      }, speed);
+    }
+
+    function startGame() {
+      stopGame();
+      score = 0;
+      timeLeft = 30;
+      playing = true;
+      scoreEl.textContent = "000";
+      timeEl.textContent = "030";
+      startBtn.textContent = "STOP";
+
+      peep();
+      timerId = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = pad(timeLeft);
+        if (timeLeft <= 0) {
+          stopGame();
+          startBtn.textContent = "AGAIN";
+        }
+      }, 1000);
+    }
+
+    holes.forEach((hole, idx) => {
+      hole.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (!playing || idx !== activeIdx) return;
+        score++;
+        scoreEl.textContent = pad(score);
+        hole.textContent = "💥";
+        activeIdx = -1;
+      });
+    });
+
+    startBtn.onclick = () => (playing ? stopGame() : startGame());
+
+    document.getElementById("np-wm-toggle").onclick = () => {
+      const opening = winEl.style.display === "none";
+      winEl.style.display = opening ? "block" : "none";
+      if (!opening) stopGame();
+    };
+
+    document.getElementById("np-wm-close").onclick = () => {
+      winEl.style.display = "none";
+      stopGame();
+    };
+  })();
+
 </script>
 </body>
 </html>

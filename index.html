@@ -28,6 +28,14 @@
     object-fit: contain;
     display: block;
 }
+  .np-v-divider {
+  width: 0;
+  align-self: stretch; /* Stretches full height of the header row */
+  border-left: 1px solid #808080;  /* Dark gray shadow */
+  border-right: 1px solid #ffffff; /* White highlight */
+  margin: 0 12px; /* Spacing between the line and your logo */
+}
+
   .np-wm-hole {
     aspect-ratio: 1 / 1;
     width: 100%;
@@ -612,7 +620,8 @@ a:hover { color: #800080; }
       </div>
       <div class="brand-sub">THE FREE ENCYCLOPEDIA</div>
     </div>
-
+<!-- Place right before your logo/image container -->
+<div class="np-v-divider"></div>
     <img src="output-onlinegiftools.gif"
          class="online"
          alt="Neonpedia"

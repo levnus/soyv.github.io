@@ -101,13 +101,21 @@
   .np-ms-body {
     padding: 6px;
   }
+  .np-win95-box {
+    background: #c0c0c0;
+    border-top: 2px solid #ffffff;
+    border-left: 2px solid #ffffff;
+    border-right: 2px solid #404040;
+    border-bottom: 2px solid #404040;
+    box-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 8px;
+    padding: 2px;
+  }
 
-  .np-ms-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 4px 6px;
-    margin-bottom: 6px;
+  .np-ms-body {
+    padding: 4px;
   }
 
   .np-lcd {
@@ -115,29 +123,25 @@
     color: #ff0000;
     font-family: "Courier New", monospace;
     font-weight: bold;
-    font-size: 20px;
-    padding: 2px 5px;
-    letter-spacing: 1px;
+    font-size: 14px;
+    padding: 1px 3px;
+    letter-spacing: 0.5px;
   }
 
   .np-smiley {
-    font-size: 16px;
-    padding: 2px 6px;
-  }
-
-  .np-ms-controls {
-    margin-bottom: 6px;
+    font-size: 13px;
+    padding: 1px 4px;
   }
 
   #np-ms-grid {
     display: grid;
-    grid-template-columns: repeat(9, 26px);
-    grid-template-rows: repeat(9, 26px);
+    grid-template-columns: repeat(9, 1fr);
+    width: 100%;
   }
 
   .np-cell {
-    width: 26px;
-    height: 26px;
+    aspect-ratio: 1 / 1;
+    width: 100%;
     box-sizing: border-box;
     background: #c0c0c0;
     border-top: 2px solid #ffffff;
@@ -148,29 +152,9 @@
     justify-content: center;
     align-items: center;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 11px;
     cursor: pointer;
   }
-
-  .np-cell.revealed {
-    border: 1px solid #808080;
-    background: #c0c0c0;
-    cursor: default;
-  }
-
-  .np-cell.mine-hit {
-    background: #ff0000;
-  }
-
-  /* Classic Minesweeper Number Colors */
-  .n1 { color: #0000ff; }
-  .n2 { color: #008000; }
-  .n3 { color: #ff0000; }
-  .n4 { color: #000080; }
-  .n5 { color: #800000; }
-  .n6 { color: #008080; }
-  .n7 { color: #000000; }
-  .n8 { color: #808080; }
   
 #ssmall {
   font-size: 8px;

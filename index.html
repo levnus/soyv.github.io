@@ -647,7 +647,7 @@ a:hover { color: #800080; }
       <div id="sidebar-flavor" class="flavor"></div>
 <!-- NEONPEDIA MINESWEEPER WIDGET -->
 <div id="np-minesweeper-container">
-  <button id="np-ms-toggle" class="np-win95-btn">💣 Open Minesweeper.exe</button>
+  <button id="np-ms-toggle" class="np-win95-btn">Open Minesweeper.exe</button>
 
   <div id="np-ms-window" class="np-win95-box" style="display: none;">
     <!-- Title Bar -->
@@ -661,14 +661,14 @@ a:hover { color: #800080; }
       <!-- Top LCD & Smiley Header -->
       <div class="np-ms-header np-win95-inset">
         <div id="np-ms-mines" class="np-lcd">010</div>
-        <button id="np-ms-reset" class="np-win95-btn np-smiley">🙂</button>
+        <button id="np-ms-reset" class="np-win95-btn np-smiley">BON</button>
         <div id="np-ms-timer" class="np-lcd">000</div>
       </div>
 
       <!-- Mobile/Touch Flag Mode Toggle -->
       <div class="np-ms-controls">
         <button id="np-ms-flag-mode" class="np-win95-btn" style="width: 100%; font-size: 12px;">
-          Mode: 🔍 Dig (Tap to switch to 🚩 Flag)
+          Mode: Dig (Tap to switch to Flag)
         </button>
       </div>
 
@@ -679,7 +679,7 @@ a:hover { color: #800080; }
 </div>
       <!-- NEONPEDIA FLAPPY BIRD WIDGET -->
 <div id="np-flappy-container" style="margin-top: 8px; width: 100%; box-sizing: border-box;">
-  <button id="np-fb-toggle" class="np-win95-btn" style="width: 100%;">🐤 Flappy.exe</button>
+  <button id="np-fb-toggle" class="np-win95-btn" style="width: 100%;">Flappy.exe</button>
 
   <div id="np-fb-window" class="np-win95-box" style="display: none;">
     <div class="np-win95-titlebar">
@@ -1648,8 +1648,8 @@ updateFlavorTexts();
     flagMode = !flagMode;
     flagBtn.classList.toggle("active", flagMode);
     flagBtn.textContent = flagMode
-      ? "Mode: 🚩 Flag (Tap for 🔍)"
-      : "Mode: 🔍 Dig (Tap for 🚩)";
+      ? "Mode: Flag (Tap for Dig)"
+      : "Mode: Dig (Tap for Flag)";
   };
 
   function pad(num) {
@@ -1750,7 +1750,7 @@ updateFlavorTexts();
 
     if (cell.mine) {
       cell.el.classList.add("mine-hit");
-      cell.el.textContent = "💣";
+      cell.el.textContent = "X";
       endGame(false);
       return;
     }
@@ -1781,11 +1781,11 @@ updateFlavorTexts();
   function endGame(won) {
     gameOver = true;
     clearInterval(timerId);
-    resetBtn.textContent = won ? "😎" : "😵";
+    resetBtn.textContent = won ? "WIN" : "X";
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const cell = board[r][c];
-        if (cell.mine && !cell.flagged) cell.el.textContent = "💣";
+        if (cell.mine && !cell.flagged) cell.el.textContent = "X";
       }
     }
   }

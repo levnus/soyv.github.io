@@ -29,6 +29,149 @@
     display: block;
 }
 
+#np-minesweeper-container {
+    font-family: "MS Sans Serif", Tahoma, sans-serif;
+    margin: 16px 0;
+    user-select: none;
+  }
+
+  /* Classic Win95 Bevels */
+  .np-win95-box {
+    background: #c0c0c0;
+    border-top: 2px solid #ffffff;
+    border-left: 2px solid #ffffff;
+    border-right: 2px solid #404040;
+    border-bottom: 2px solid #404040;
+    box-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf;
+    width: fit-content;
+    margin-top: 8px;
+    padding: 3px;
+  }
+
+  .np-win95-inset {
+    border-top: 2px solid #808080;
+    border-left: 2px solid #808080;
+    border-right: 2px solid #ffffff;
+    border-bottom: 2px solid #ffffff;
+    background: #c0c0c0;
+  }
+
+  .np-win95-btn {
+    background: #c0c0c0;
+    border-top: 2px solid #ffffff;
+    border-left: 2px solid #ffffff;
+    border-right: 2px solid #404040;
+    border-bottom: 2px solid #404040;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    color: #000;
+  }
+
+  .np-win95-btn:active, .np-win95-btn.active {
+    border-top: 2px solid #404040;
+    border-left: 2px solid #404040;
+    border-right: 2px solid #ffffff;
+    border-bottom: 2px solid #ffffff;
+  }
+
+  .np-win95-titlebar {
+    background: #000080;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 3px 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .np-win95-close {
+    background: #c0c0c0;
+    border: 1px solid #fff;
+    border-right-color: #404040;
+    border-bottom-color: #404040;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+
+  .np-ms-body {
+    padding: 6px;
+  }
+
+  .np-ms-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+    margin-bottom: 6px;
+  }
+
+  .np-lcd {
+    background: #000;
+    color: #ff0000;
+    font-family: "Courier New", monospace;
+    font-weight: bold;
+    font-size: 20px;
+    padding: 2px 5px;
+    letter-spacing: 1px;
+  }
+
+  .np-smiley {
+    font-size: 16px;
+    padding: 2px 6px;
+  }
+
+  .np-ms-controls {
+    margin-bottom: 6px;
+  }
+
+  #np-ms-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 26px);
+    grid-template-rows: repeat(9, 26px);
+  }
+
+  .np-cell {
+    width: 26px;
+    height: 26px;
+    box-sizing: border-box;
+    background: #c0c0c0;
+    border-top: 2px solid #ffffff;
+    border-left: 2px solid #ffffff;
+    border-right: 2px solid #808080;
+    border-bottom: 2px solid #808080;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .np-cell.revealed {
+    border: 1px solid #808080;
+    background: #c0c0c0;
+    cursor: default;
+  }
+
+  .np-cell.mine-hit {
+    background: #ff0000;
+  }
+
+  /* Classic Minesweeper Number Colors */
+  .n1 { color: #0000ff; }
+  .n2 { color: #008000; }
+  .n3 { color: #ff0000; }
+  .n4 { color: #000080; }
+  .n5 { color: #800000; }
+  .n6 { color: #008080; }
+  .n7 { color: #000000; }
+  .n8 { color: #808080; }
+  
 #ssmall {
   font-size: 8px;
 }
@@ -518,7 +661,38 @@ a:hover { color: #800080; }
 
       <!-- FLAVOR TEXT POSITION: SIDEBAR -->
       <div id="sidebar-flavor" class="flavor"></div>
+<!-- NEONPEDIA MINESWEEPER WIDGET -->
+<div id="np-minesweeper-container">
+  <button id="np-ms-toggle" class="np-win95-btn">💣 Open Minesweeper.exe</button>
 
+  <div id="np-ms-window" class="np-win95-box" style="display: none;">
+    <!-- Title Bar -->
+    <div class="np-win95-titlebar">
+      <span>Minesweeper.exe</span>
+      <button id="np-ms-close" class="np-win95-close">✕</button>
+    </div>
+
+    <!-- Game Body -->
+    <div class="np-ms-body">
+      <!-- Top LCD & Smiley Header -->
+      <div class="np-ms-header np-win95-inset">
+        <div id="np-ms-mines" class="np-lcd">010</div>
+        <button id="np-ms-reset" class="np-win95-btn np-smiley">🙂</button>
+        <div id="np-ms-timer" class="np-lcd">000</div>
+      </div>
+
+      <!-- Mobile/Touch Flag Mode Toggle -->
+      <div class="np-ms-controls">
+        <button id="np-ms-flag-mode" class="np-win95-btn" style="width: 100%; font-size: 12px;">
+          Mode: 🔍 Dig (Tap to switch to 🚩 Flag)
+        </button>
+      </div>
+
+      <!-- 9x9 Grid -->
+      <div id="np-ms-grid" class="np-win95-inset"></div>
+    </div>
+  </div>
+</div>
     </aside>
 
     <main class="article-area" id="content">
@@ -1443,6 +1617,173 @@ if (configured) {
 // Populate the persistent sidebar flavor text
 updateFlavorTexts();
 
+(() => {
+  const ROWS = 9, COLS = 9, MINES = 10;
+  let board = [], gameOver = false, firstClick = true, flags = 0, timer = 0, timerId = null, flagMode = false;
+
+  const winEl = document.getElementById("np-ms-window");
+  const gridEl = document.getElementById("np-ms-grid");
+  const minesEl = document.getElementById("np-ms-mines");
+  const timerEl = document.getElementById("np-ms-timer");
+  const resetBtn = document.getElementById("np-ms-reset");
+  const flagBtn = document.getElementById("np-ms-flag-mode");
+
+  document.getElementById("np-ms-toggle").onclick = () => {
+    winEl.style.display = winEl.style.display === "none" ? "block" : "none";
+  };
+  document.getElementById("np-ms-close").onclick = () => {
+    winEl.style.display = "none";
+  };
+
+  flagBtn.onclick = () => {
+    flagMode = !flagMode;
+    flagBtn.classList.toggle("active", flagMode);
+    flagBtn.textContent = flagMode
+      ? "Mode: 🚩 Flag (Tap for 🔍)"
+      : "Mode: 🔍 Dig (Tap for 🚩)";
+  };
+
+  function pad(num) {
+    return String(Math.max(0, Math.min(999, num))).padStart(3, "0");
+  }
+
+  function init() {
+    clearInterval(timerId);
+    timerId = null;
+    timer = 0;
+    flags = 0;
+    gameOver = false;
+    firstClick = true;
+    timerEl.textContent = "000";
+    minesEl.textContent = pad(MINES);
+    resetBtn.textContent = "🙂";
+    board = [];
+    gridEl.innerHTML = "";
+
+    for (let r = 0; r < ROWS; r++) {
+      board[r] = [];
+      for (let c = 0; c < COLS; c++) {
+        const cellEl = document.createElement("div");
+        cellEl.className = "np-cell";
+        cellEl.addEventListener("click", () => handleLeftClick(r, c));
+        cellEl.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          toggleFlag(r, c);
+        });
+        gridEl.appendChild(cellEl);
+        board[r][c] = { mine: false, revealed: false, flagged: false, count: 0, el: cellEl };
+      }
+    }
+  }
+
+  function placeMines(safeR, safeC) {
+    let placed = 0;
+    while (placed < MINES) {
+      const r = Math.floor(Math.random() * ROWS);
+      const c = Math.floor(Math.random() * COLS);
+      if (!board[r][c].mine && (Math.abs(r - safeR) > 1 || Math.abs(c - safeC) > 1)) {
+        board[r][c].mine = true;
+        placed++;
+      }
+    }
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (board[r][c].mine) continue;
+        let count = 0;
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (board[r + dr]?.[c + dc]?.mine) count++;
+          }
+        }
+        board[r][c].count = count;
+      }
+    }
+  }
+
+  function handleLeftClick(r, c) {
+    if (gameOver) return;
+    if (flagMode) {
+      toggleFlag(r, c);
+      return;
+    }
+    const cell = board[r][c];
+    if (cell.flagged || cell.revealed) return;
+
+    if (firstClick) {
+      firstClick = false;
+      placeMines(r, c);
+      timerId = setInterval(() => {
+        timer++;
+        timerEl.textContent = pad(timer);
+      }, 1000);
+    }
+
+    reveal(r, c);
+    checkWin();
+  }
+
+  function toggleFlag(r, c) {
+    if (gameOver) return;
+    const cell = board[r][c];
+    if (cell.revealed) return;
+    cell.flagged = !cell.flagged;
+    cell.el.textContent = cell.flagged ? "🚩" : "";
+    flags += cell.flagged ? 1 : -1;
+    minesEl.textContent = pad(MINES - flags);
+  }
+
+  function reveal(r, c) {
+    const cell = board[r]?.[c];
+    if (!cell || cell.revealed || cell.flagged) return;
+
+    cell.revealed = true;
+    cell.el.classList.add("revealed");
+
+    if (cell.mine) {
+      cell.el.classList.add("mine-hit");
+      cell.el.textContent = "💣";
+      endGame(false);
+      return;
+    }
+
+    if (cell.count > 0) {
+      cell.el.textContent = cell.count;
+      cell.el.classList.add("n" + cell.count);
+    } else {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          reveal(r + dr, c + dc);
+        }
+      }
+    }
+  }
+
+  function checkWin() {
+    if (gameOver) return;
+    let unrevealedSafe = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!board[r][c].mine && !board[r][c].revealed) unrevealedSafe++;
+      }
+    }
+    if (unrevealedSafe === 0) endGame(true);
+  }
+
+  function endGame(won) {
+    gameOver = true;
+    clearInterval(timerId);
+    resetBtn.textContent = won ? "😎" : "😵";
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cell = board[r][c];
+        if (cell.mine && !cell.flagged) cell.el.textContent = "💣";
+      }
+    }
+  }
+
+  resetBtn.onclick = init;
+  init();
+})();
 </script>
 </body>
 </html>

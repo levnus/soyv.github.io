@@ -713,7 +713,7 @@ a:hover { color: #800080; }
 </div>
 <!-- NEONPEDIA WHACK-A-MOLE WIDGET -->
 <div id="np-mole-container" style="margin-top: 8px; width: 100%; box-sizing: border-box;">
-  <button id="np-wm-toggle" class="np-win95-btn" style="width: 100%;">🔨 WhackMole.exe</button>
+  <button id="np-wm-toggle" class="np-win95-btn" style="width: 100%;">WhackMole.exe</button>
 
   <div id="np-wm-window" class="np-win95-box" style="display: none;">
     <div class="np-win95-titlebar">
@@ -2031,7 +2031,7 @@ updateFlavorTexts();
       } while (idx === activeIdx);
 
       activeIdx = idx;
-      holes[idx].textContent = "🐹";
+      holes[idx].textContent = "X";
 
       // Speeds up slightly as score climbs
       const speed = Math.max(400, 850 - score * 12);
@@ -2070,7 +2070,7 @@ updateFlavorTexts();
         if (!playing || idx !== activeIdx) return;
         score++;
         scoreEl.textContent = pad(score);
-        hole.textContent = "💥";
+        hole.textContent = "BONK";
         activeIdx = -1;
       });
     });

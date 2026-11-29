@@ -677,6 +677,31 @@ a:hover { color: #800080; }
     </div>
   </div>
 </div>
+      <!-- NEONPEDIA FLAPPY BIRD WIDGET -->
+<div id="np-flappy-container" style="margin-top: 8px; width: 100%; box-sizing: border-box;">
+  <button id="np-fb-toggle" class="np-win95-btn" style="width: 100%;">🐤 Flappy.exe</button>
+
+  <div id="np-fb-window" class="np-win95-box" style="display: none;">
+    <div class="np-win95-titlebar">
+      <span>Flappy.exe</span>
+      <button id="np-fb-close" class="np-win95-close">✕</button>
+    </div>
+
+    <div class="np-ms-body">
+      <div class="np-ms-header np-win95-inset">
+        <span style="font-size: 11px; font-weight: bold;">BEST:</span>
+        <div id="np-fb-best" class="np-lcd">000</div>
+        <span style="font-size: 11px; font-weight: bold;">SCORE:</span>
+        <div id="np-fb-score" class="np-lcd">000</div>
+      </div>
+
+      <div class="np-win95-inset" style="padding: 2px;">
+        <canvas id="np-fb-canvas" width="180" height="240" style="width: 100%; display: block; background: #008080; cursor: pointer; touch-action: manipulation;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
     </aside>
 
     <main class="article-area" id="content">
@@ -1767,6 +1792,163 @@ updateFlavorTexts();
 
   resetBtn.onclick = init;
   init();
+})();
+  
+(() => {
+  const winEl = document.getElementById("np-fb-window");
+  const canvas = document.getElementById("np-fb-canvas");
+  const ctx = canvas.getContext("2d");
+  const scoreEl = document.getElementById("np-fb-score");
+  const bestEl = document.getElementById("np-fb-best");
+
+  const GRAVITY = 0.28;
+  const JUMP = -4.6;
+  const PIPE_SPEED = 1.4;
+  const PIPE_WIDTH = 28;
+  const PIPE_GAP = 72;
+  const SPAWN_RATE = 95;
+
+  let bird = { x: 36, y: 110, r: 8, vy: 0 };
+  let pipes = [];
+  let frame = 0;
+  let score = 0;
+  let best = Number(localStorage.getItem("npFlappyBest") || 0);
+  let state = "START"; // START, PLAYING, GAMEOVER
+  let animId = null;
+
+  function pad(n) {
+    return String(Math.min(999, n)).padStart(3, "0");
+  }
+
+  bestEl.textContent = pad(best);
+
+  function reset() {
+    bird = { x: 36, y: 110, r: 8, vy: 0 };
+    pipes = [];
+    frame = 0;
+    score = 0;
+    scoreEl.textContent = "000";
+    state = "PLAYING";
+  }
+
+  function flap() {
+    if (winEl.style.display === "none") return;
+    if (state === "START" || state === "GAMEOVER") {
+      reset();
+    } else if (state === "PLAYING") {
+      bird.vy = JUMP;
+    }
+  }
+
+  document.getElementById("np-fb-toggle").onclick = () => {
+    const opening = winEl.style.display === "none";
+    winEl.style.display = opening ? "block" : "none";
+    if (opening && !animId) loop();
+  };
+
+  document.getElementById("np-fb-close").onclick = () => {
+    winEl.style.display = "none";
+  };
+
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    flap();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && winEl.style.display !== "none" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+      e.preventDefault();
+      flap();
+    }
+  });
+
+  function update() {
+    if (state !== "PLAYING") return;
+    frame++;
+    bird.vy += GRAVITY;
+    bird.y += bird.vy;
+
+    if (frame % SPAWN_RATE === 0) {
+      const minH = 28;
+      const maxH = canvas.height - PIPE_GAP - minH;
+      const top = Math.floor(Math.random() * (maxH - minH + 1)) + minH;
+      pipes.push({ x: canvas.width, top, passed: false });
+    }
+
+    for (let i = pipes.length - 1; i >= 0; i--) {
+      const p = pipes[i];
+      p.x -= PIPE_SPEED;
+
+      if (!p.passed && p.x + PIPE_WIDTH < bird.x) {
+        p.passed = true;
+        score++;
+        scoreEl.textContent = pad(score);
+        if (score > best) {
+          best = score;
+          bestEl.textContent = pad(best);
+          localStorage.setItem("npFlappyBest", best);
+        }
+      }
+
+      if (p.x + PIPE_WIDTH < 0) pipes.splice(i, 1);
+
+      const hitX = bird.x + bird.r > p.x && bird.x - bird.r < p.x + PIPE_WIDTH;
+      const hitY = bird.y - bird.r < p.top || bird.y + bird.r > p.top + PIPE_GAP;
+      if (hitX && hitY) state = "GAMEOVER";
+    }
+
+    if (bird.y + bird.r > canvas.height || bird.y - bird.r < 0) {
+      state = "GAMEOVER";
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Classic Win95 Teal Sky + Pipes
+    pipes.forEach((p) => {
+      ctx.fillStyle = "#00a800";
+      ctx.fillRect(p.x, 0, PIPE_WIDTH, p.top);
+      ctx.fillRect(p.x, p.top + PIPE_GAP, PIPE_WIDTH, canvas.height - (p.top + PIPE_GAP));
+      ctx.strokeStyle = "#000";
+      ctx.strokeRect(p.x, 0, PIPE_WIDTH, p.top);
+      ctx.strokeRect(p.x, p.top + PIPE_GAP, PIPE_WIDTH, canvas.height - (p.top + PIPE_GAP));
+    });
+
+    // Bird
+    ctx.fillStyle = "#ffff00";
+    ctx.beginPath();
+    ctx.arc(bird.x, bird.y, bird.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#000";
+    ctx.stroke();
+
+    // Overlays
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
+    if (state === "START") {
+      ctx.font = "bold 12px 'MS Sans Serif', sans-serif";
+      ctx.fillText("Tap or Space", canvas.width / 2, canvas.height / 2);
+    } else if (state === "GAMEOVER") {
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 14px 'MS Sans Serif', sans-serif";
+      ctx.fillText("GAME OVER", canvas.width / 2, canvas.height / 2 - 8);
+      ctx.font = "11px 'MS Sans Serif', sans-serif";
+      ctx.fillText("Tap to Retry", canvas.width / 2, canvas.height / 2 + 12);
+    }
+  }
+
+  function loop() {
+    if (winEl.style.display === "none") {
+      animId = null;
+      return;
+    }
+    update();
+    draw();
+    animId = requestAnimationFrame(loop);
+  }
 })();
 </script>
 </body>

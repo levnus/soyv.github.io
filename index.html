@@ -21,7 +21,7 @@
 }
 
 * { box-sizing: border-box; }
-
+  
 .status-gif {
     width: 100px;
     height: 70px;
@@ -29,6 +29,10 @@
     display: block;
 }
 
+#ssmall {
+  font-size: 8px;
+}
+  
 body {
   margin: 0;
   background: var(--desktop);
@@ -475,7 +479,7 @@ a:hover { color: #800080; }
     <img src="output-onlinegiftools.gif"
          class="online"
          alt="Neonpedia"
-        style="border-style: solid; border-width: 5px; border-color: white black black white;">
+        style="border-style: solid; border-width: 4px; border-color: white black black white;">
   </div>
 
   <div class="searchbar">
@@ -518,7 +522,8 @@ a:hover { color: #800080; }
     </aside>
 
     <main class="article-area" id="content">
-      <div class="loading">Click "Main page" to load NEONPEDIA.</div>
+      <div class="loading">Loading NEONPEDIA...<br>
+        <p id="ssmall">If not, Click "Main page"</p></div>
     </main>
 
   </div>

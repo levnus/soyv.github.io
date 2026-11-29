@@ -28,12 +28,20 @@
     object-fit: contain;
     display: block;
 }
-  .np-v-divider {
+  .np-header-right {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 16px; /* Distance between the vertical line and your GIF */
+}
+
+.np-v-divider {
   width: 0;
-  align-self: stretch; /* Stretches full height of the header row */
-  border-left: 1px solid #808080;  /* Dark gray shadow */
-  border-right: 1px solid #ffffff; /* White highlight */
-  margin: 0 12px; /* Spacing between the line and your logo */
+  align-self: stretch;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  margin-top: -16px;    /* Match negative of .brand-area's top padding */
+  margin-bottom: -16px; /* Match negative of .brand-area's bottom padding */
 }
 
   .np-wm-hole {
@@ -620,8 +628,8 @@ a:hover { color: #800080; }
       </div>
       <div class="brand-sub">THE FREE ENCYCLOPEDIA</div>
     </div>
-<!-- Place right before your logo/image container -->
-<div class="np-v-divider"></div>
+    <div class="np-header-right">
+  <div class="np-v-divider"></div>
     <img src="output-onlinegiftools.gif"
          class="online"
          alt="Neonpedia"
